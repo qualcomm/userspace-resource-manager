@@ -30,6 +30,7 @@ private:
 public:
     void registerAppConfig(AppConfig* appConfig);
     AppConfig* getAppConfig(const std::string& appName);
+    int8_t hasAppConfig(const std::string& appName);
 
     static std::shared_ptr<AppConfigs> getInstance() {
         if(appConfigRegistryInstance == nullptr) {
