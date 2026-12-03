@@ -9,6 +9,7 @@
 #include "Logger.h"
 #include "AuxRoutines.h"
 #include "NetLinkComm.h"
+#include "AppConfigs.h"
 #include "ContextualClassifier.h"
 
 #define CLASSIFIER_TAG "CLASSIFIER_NETLINK"
@@ -61,6 +62,16 @@ static int8_t procPreliminaryChecks(pid_t pid) {
         return true;
     }
     return false;
+}
+
+static int8_t procHasPerAppConfig(pid_t pid) {
+    std::string comm;
+    if(AuxRoutines::fetchComm(pid, comm) != 0) {
+        return false;
+    }
+
+    std::shared_ptr<AppConfigs> appConfigs = AppConfigs::getInstance();
+    return appConfigs != nullptr && appConfigs->hasAppConfig(comm);
 }
 
 NetLinkComm::NetLinkComm() {
@@ -176,7 +187,8 @@ int32_t NetLinkComm::recvEvent(ProcEvent &ev) {
             ev.type = CC_APP_OPEN;
 
             rc = CC_APP_OPEN;
-            if(!AuxRoutines::fileExists(COMM(ev.pid)) || !procPreliminaryChecks(ev.pid)) {
+            if(!AuxRoutines::fileExists(COMM(ev.pid)) ||
+               (!procHasPerAppConfig(ev.pid) && !procPreliminaryChecks(ev.pid))) {
                 rc = ev.type = CC_IGNORE;
             }
             break;
