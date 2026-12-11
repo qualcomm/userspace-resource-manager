@@ -28,6 +28,8 @@ option(ENABLE_FLORET "Build ML inference with floret support" OFF)
 set(FLORET_FOUND FALSE)
 set(FLORET_LIBRARIES "")
 set(FLORET_INCLUDE_DIRS "")
+set(CLASSIFIER_MODEL_ARTIFACT
+    ${CMAKE_CURRENT_BINARY_DIR}/floret_model_supervised.bin)
 
 if(ENABLE_FLORET)
     # Use pkg-config to find floret
@@ -60,6 +62,43 @@ if(FLORET_FOUND)
     target_include_directories(ml_inference_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
     target_include_directories(ml_inference_lib PRIVATE ${FLORET_INCLUDE_DIRS})
 
+    find_package(PythonInterp REQUIRED)
+
+    set(CLASSIFIER_TRAINING_SCRIPT
+        ${CMAKE_CURRENT_SOURCE_DIR}/Training/Scripts/0.Final_Train_Valid_Test.py)
+    set(CLASSIFIER_TRAINING_CORPUS
+        ${CMAKE_CURRENT_SOURCE_DIR}/Training/Corpus/corpus_1006_dataset.csv)
+    set(CLASSIFIER_TRAINING_WORKDIR
+        ${CMAKE_CURRENT_BINARY_DIR}/Training)
+    set(CLASSIFIER_TRAINING_MODEL
+        ${CLASSIFIER_TRAINING_WORKDIR}/supervised/learn_browsers/model_ov15_ep150_di60_no_ngrams.bin)
+
+    add_custom_command(
+        OUTPUT ${CLASSIFIER_MODEL_ARTIFACT}
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+                ${CLASSIFIER_TRAINING_WORKDIR}/Corpus
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CLASSIFIER_TRAINING_CORPUS}
+                ${CLASSIFIER_TRAINING_WORKDIR}/Corpus/corpus_1006_dataset.csv
+        COMMAND ${CMAKE_COMMAND} -E env
+                PYTHONHASHSEED=0
+                ${PYTHON_EXECUTABLE}
+                ${CLASSIFIER_TRAINING_SCRIPT}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CLASSIFIER_TRAINING_MODEL}
+                ${CLASSIFIER_MODEL_ARTIFACT}
+        DEPENDS
+                ${CLASSIFIER_TRAINING_SCRIPT}
+                ${CLASSIFIER_TRAINING_CORPUS}
+        WORKING_DIRECTORY ${CLASSIFIER_TRAINING_WORKDIR}
+        COMMENT "Training contextual classifier model"
+        VERBATIM
+    )
+
+    add_custom_target(classifier_model ALL
+        DEPENDS ${CLASSIFIER_MODEL_ARTIFACT})
+    add_dependencies(ContextualClassifier classifier_model)
+
 else()
     message(STATUS "floret not found via pkg-config or ENABLE_FLORET=OFF — falling back to base Inference only")
 endif()
@@ -68,16 +107,10 @@ endif()
 install(TARGETS ContextualClassifier DESTINATION ${CMAKE_INSTALL_LIBDIR})
 if(FLORET_FOUND)
     install(TARGETS ml_inference_lib DESTINATION ${CMAKE_INSTALL_LIBDIR})
-    set(CLASSIFIER_MODEL_ARTIFACT
-        ${CMAKE_SOURCE_DIR}/contextual-classifier/Artifacts/floret_model_supervised.bin)
-    if(EXISTS ${CLASSIFIER_MODEL_ARTIFACT})
-        install(
-            FILES ${CLASSIFIER_MODEL_ARTIFACT}
-            DESTINATION ${URM_DATA_DIR}/classifier
-        )
-    else()
-        message(STATUS "No prebuilt classifier model artifact found; skipping model install")
-    endif()
+    install(
+        FILES ${CLASSIFIER_MODEL_ARTIFACT}
+        DESTINATION ${URM_DATA_DIR}/classifier
+    )
 endif()
 
 install(
