@@ -11,7 +11,15 @@ void AppConfigs::registerAppConfig(AppConfig* appConfig) {
 }
 
 AppConfig* AppConfigs::getAppConfig(const std::string& name) {
-    return this->mAppConfig[name];
+    auto appConfig = this->mAppConfig.find(name);
+    if(appConfig == this->mAppConfig.end()) {
+        return nullptr;
+    }
+    return appConfig->second;
+}
+
+int8_t AppConfigs::hasAppConfig(const std::string& name) {
+    return this->mAppConfig.find(name) != this->mAppConfig.end();
 }
 
 AppConfigBuilder::AppConfigBuilder() {
