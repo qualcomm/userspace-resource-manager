@@ -88,3 +88,21 @@ URM_TEST(TestDeviceClusterMappingInfo, {
         E_ASSERT((phy_for_lgc_3 == phyID));
     }
 })
+
+URM_TEST(TestDevicePolicyClusterOrder, {
+    Init();
+    if(!AuxRoutines::fileExists(std::string(POLICY_DIR_PATH) + "policy0")) {
+        LOG_SKIP("No cpufreq policy directories on this Target, skipping");
+        SKIP;
+    }
+
+    // A physical cluster ID is the number of CPUs in the policies processed before
+    // it, so it matches the first CPU of the cluster only if the policy directories
+    // were processed in numeric order.
+    for(int32_t i = 0; i < UrmSettings::targetConfigs.mTotalClusterCount; i++) {
+        int32_t phyID = TargetRegistry::getInstance()->getPhysicalClusterId(i);
+        int32_t firstCpu = TargetRegistry::getInstance()->getPhysicalCoreId(i, 1);
+        E_ASSERT((phyID != -1));
+        E_ASSERT((firstCpu == phyID));
+    }
+})
