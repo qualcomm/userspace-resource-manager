@@ -236,5 +236,14 @@ SignalConfigs:
     Timeout: -1
     Resources:
       - {ResCode: "RES_CGRP_RUN_CORES", Values: [5, 0,1,2,3,4,5]}
-      - {ResCode: "RES_CGRP_RUN_CORES", Values: [2, 0,1,2,3,4,5]}
-      - {ResCode: "RES_CGRP_RUN_CORES", Values: [3, 0,1,2,3,4,5]}
+
+  - SigId: "0x0002"
+    Category: "0xeb"
+    Name: "QNN-NET-RUN-AFFINITY"
+    Enable: true
+    Permissions: ["third_party", "system"]
+    Timeout: -1
+    Resources:
+      - {ResCode: "RES_CGRP_RUN_CORES", Values: [4, 6,7,8,9,10,11]}
+      - {ResCode: "RES_SCALE_MIN_FREQ", ResInfo: "0x00000100", Values: [4032000]}
+      - {ResCode: "RES_SCALE_MAX_FREQ", ResInfo: "0x00000100", Values: [4032000]}
