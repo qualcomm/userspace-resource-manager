@@ -189,19 +189,25 @@ ErrCode ContextualClassifier::Terminate() {
         this->mNetLinkComm.setListen(false);
     }
 
-    std::unique_lock<std::mutex> lock(this->mQueueMutex);
-    this->mNeedExit = true;
-    // Clear any pending PIDs so the worker doesn't see stale entries
-    while(!this->mPendingEv.empty()) {
-        this->mPendingEv.pop();
+    {
+        const std::lock_guard<std::mutex> lock(this->mQueueMutex);
+        this->mNeedExit = true;
+        // Clear any pending PIDs so the worker doesn't see stale entries
+        while(!this->mPendingEv.empty()) {
+            this->mPendingEv.pop();
+        }
     }
     this->mQueueCond.notify_all();
 
-    this->mNetLinkComm.closeSocket();
-
+    // Join only after releasing mQueueMutex: the classifier needs it to
+    // leave its wait and the listener needs it to queue an event. The
+    // listener sees mNeedExit within the socket's receive timeout; close
+    // the socket once it has stopped.
     if(this->mNetlinkThread.joinable()) {
         this->mNetlinkThread.join();
     }
+
+    this->mNetLinkComm.closeSocket();
 
     if(this->mClassifierMain.joinable()) {
         this->mClassifierMain.join();
