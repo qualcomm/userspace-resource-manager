@@ -151,6 +151,17 @@ ResourceConfigs:
     Policy: "pass_through"
     ApplyType: "global"
 
+  # 0x00800005
+  - ResType: "0x80"
+    ResID: "0x0005"
+    Name: "RES_PCIE_ASPM"
+    Path: "/sys/module/pcie_aspm/parameters/policy"
+    Supported: true
+    Permissions: "third_party"
+    Modes: ["display_on", "doze"]
+    Policy: "pass_through"
+    ApplyType: "global"
+
   # 0x00f00001
   - ResType: "0xf0"
     ResID: "0x0001"

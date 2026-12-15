@@ -201,3 +201,27 @@ SignalConfigs:
       - {ResCode: "RES_SCALE_MAX_FREQ", ResInfo: "0x00000000", Values: [1804800]}
       - {ResCode: "RES_SCALE_MIN_FREQ", ResInfo: "0x00000100", Values: [1900800]}
       - {ResCode: "RES_SCALE_MAX_FREQ", ResInfo: "0x00000100", Values: [1900800]}
+
+  - SigId: "0x0001"
+    Category: "0x80"
+    Name: RT_TRIGGER
+    Enable: true
+    Permissions: ["system", "third_party"]
+    Timeout: -1
+    Resources:
+      - {ResCode: "0x00030003", Values: [-1]}
+      - {ResCode: "0x00800000", Values: [0]}
+      - {ResCode: "0x00800001", Values: [0]}
+      - {ResCode: "0x00800002", Values: [0]}
+      - {ResCode: "0x00800003", Values: [0]}
+      - {ResCode: "0x00800004", Values: [0]}
+      - {ResCode: "0x00800005", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST0", ResInfo: "0x00000000", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST0", ResInfo: "0x00000100", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST0", ResInfo: "0x00000200", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST1", ResInfo: "0x00000000", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST1", ResInfo: "0x00000100", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST1", ResInfo: "0x00000200", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST2", ResInfo: "0x00000000", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST2", ResInfo: "0x00000100", Values: [1]}
+      - {ResCode: "RES_CPU_IDLE_DISABLE_ST2", ResInfo: "0x00000200", Values: [1]}
