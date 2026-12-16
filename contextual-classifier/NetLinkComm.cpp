@@ -4,6 +4,7 @@
 #include <cerrno>
 #include <cstdarg>
 #include <cstring>
+#include <sys/time.h>
 #include <unistd.h>
 
 #include "Logger.h"
@@ -112,6 +113,16 @@ int32_t NetLinkComm::connect() {
         return -1;
     }
 
+    // Closing the socket does not wake a thread blocked in recv(), so time
+    // out periodically to let the listener notice a termination request.
+    struct timeval tv = {};
+    tv.tv_sec = 1;
+    if(setsockopt(this->mNlSock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1) {
+        TYPELOGV(ERRNO_LOG, "setsockopt", strerror(errno));
+        this->closeSocket();
+        return -1;
+    }
+
     return this->mNlSock;
 }
 
@@ -163,6 +174,10 @@ int32_t NetLinkComm::recvEvent(ProcEvent &ev) {
         if(errno == EINTR) {
             // Caller (ContextualClassifier::HandleProcEv) will handle EINTR.
             return -1;
+        }
+        if(errno == EAGAIN || errno == EWOULDBLOCK) {
+            // Receive timeout, nothing to process.
+            return CC_IGNORE;
         }
         TYPELOGV(ERRNO_LOG, "netlink recv", strerror(errno));
         return -1;

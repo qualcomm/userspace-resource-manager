@@ -40,7 +40,7 @@ public:
     // Returns:
     //   CC_APP_OPEN  on EXEC
     //   CC_APP_CLOSE on EXIT
-    //   0            on non-actionable events
+    //   0            on non-actionable events or receive timeout
     //   -1           on error
     int32_t recvEvent(ProcEvent &ev);
 };
