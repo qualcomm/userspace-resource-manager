@@ -121,8 +121,12 @@ static int32_t readCpuCapacity(int32_t cpuID) {
 }
 
 void TargetRegistry::generatePolicyBasedMapping(std::vector<std::string>& policyDirs) {
-    // Sort the directories, to ensure processing always starts with policy0
-    std::sort(policyDirs.begin(), policyDirs.end());
+    // Sort the directories in numeric order (policy6 before policy12), since the
+    // physical cluster IDs assigned below depend on this order.
+    std::sort(policyDirs.begin(), policyDirs.end(),
+              [](const std::string& a, const std::string& b) {
+                  return a.size() != b.size() ? a.size() < b.size() : a < b;
+              });
 
     // Number of policy directories, is equivalent to number of clusters
     UrmSettings::targetConfigs.mTotalClusterCount = policyDirs.size();
