@@ -94,7 +94,7 @@ if [ -n "$machine" ]; then
         glymur-crd)
             machine="glymur"
             ;;
-        sa8797p|sa8797p-ride-embedded)
+        qam8x97p|sa8797p|sa8797p-ride-embedded)
             machine="nord"
             ;;
         *)
