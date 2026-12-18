@@ -18,6 +18,7 @@ permissions:
 env:
   TARGET_MACHINES: iq-9075-evk rb3gen2-core-kit iq-x7181-evk shikra-evk
   S3_BUCKET: qli-prd-cseperf-gh-artifacts
+  QLI_ARTIFACT_GATEWAY: https://qli-prod-artifacts.qualcomm.com
   META_QCOM_IMAGE_TYPE: qcom-multimedia-image
   S3_ROOTFS_PREFIX: qualcomm/meta-qcom
 
@@ -380,16 +381,19 @@ jobs:
       - name: Export modified rootfs URLs for LAVA
         id: rootfs-url
         shell: bash
+        env:
+          S3_LOCATION: ${{ steps.upload-artifacts.outputs.s3_location }}
         run: |
           set -euo pipefail
           for machine in ${TARGET_MACHINES}; do
             tar_name="qcom-multimedia-image-${machine}.rootfs.qcomflash.tar.gz"
-            rootfs_url="$(jq -r --arg tar_name "${tar_name}" 'to_entries[] | select((.key | endswith("/" + $tar_name)) or (.key | endswith($tar_name))) | .value' presigned_urls.json | head -n1)"
-            if [ -z "${rootfs_url}" ] || [ "${rootfs_url}" = "null" ]; then
-              echo "ERROR: modified rootfs URL for ${machine} not found in presigned_urls.json" >&2
-              cat presigned_urls.json >&2
+            if ! jq -e --arg tar_name "${tar_name}" 'any(keys[]; endswith("/" + $tar_name) or endswith($tar_name))' presigned_urls.json >/dev/null; then
+              echo "ERROR: modified rootfs for ${machine} was not uploaded" >&2
               exit 1
             fi
+            # LAVA fetches it through the artifacts gateway with its own token,
+            # so the job definition carries no presigned credentials
+            rootfs_url="${QLI_ARTIFACT_GATEWAY}/${S3_BUCKET}/${S3_LOCATION}/${tar_name}"
             printf '%s\n' "${rootfs_url}" > "rootfs-url_${machine}"
             echo "rootfs_url_${machine//-/_}=${rootfs_url}" >> "$GITHUB_OUTPUT"
           done

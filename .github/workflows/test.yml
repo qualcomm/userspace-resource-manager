@@ -146,6 +146,8 @@ jobs:
             AUTO_LOGIN_PASSWORD_PROMPT=Password
             AUTO_LOGIN_PASSWORD=oelinux123
             DOCKER_IMAGE_POSTPROCESS=ghcr.io/foundriesio/lava-lmp-sign:main
+            AUTH_HEADER_NAME=QLIAuthorization
+            AUTH_HEADER_TOKEN=Q_QLI_S3_TOKEN
             IMAGE_FILE_NAME=qcom-multimedia-image-iq-9075-evk.rootfs.qcomflash.tar.gz
             ROOTFS_URL=${{ steps.rootfs-urls.outputs.iq_9075_evk }}
 
@@ -176,6 +178,8 @@ jobs:
             AUTO_LOGIN_PASSWORD_PROMPT=Password
             AUTO_LOGIN_PASSWORD=oelinux123
             DOCKER_IMAGE_POSTPROCESS=ghcr.io/foundriesio/lava-lmp-sign:main
+            AUTH_HEADER_NAME=QLIAuthorization
+            AUTH_HEADER_TOKEN=Q_QLI_S3_TOKEN
             IMAGE_FILE_NAME=qcom-multimedia-image-rb3gen2-core-kit.rootfs.qcomflash.tar.gz
             ROOTFS_URL=${{ steps.rootfs-urls.outputs.rb3gen2_core_kit }}
 
@@ -206,6 +210,8 @@ jobs:
             AUTO_LOGIN_PASSWORD_PROMPT=Password
             AUTO_LOGIN_PASSWORD=oelinux123
             DOCKER_IMAGE_POSTPROCESS=ghcr.io/foundriesio/lava-lmp-sign:main
+            AUTH_HEADER_NAME=QLIAuthorization
+            AUTH_HEADER_TOKEN=Q_QLI_S3_TOKEN
             IMAGE_FILE_NAME=qcom-multimedia-image-iq-x7181-evk.rootfs.qcomflash.tar.gz
             ROOTFS_URL=${{ steps.rootfs-urls.outputs.iq_x7181_evk }}
 
@@ -236,6 +242,8 @@ jobs:
             AUTO_LOGIN_PASSWORD_PROMPT=Password
             AUTO_LOGIN_PASSWORD=oelinux123
             DOCKER_IMAGE_POSTPROCESS=ghcr.io/foundriesio/lava-lmp-sign:main
+            AUTH_HEADER_NAME=QLIAuthorization
+            AUTH_HEADER_TOKEN=Q_QLI_S3_TOKEN
             IMAGE_FILE_NAME=qcom-multimedia-image-shikra-evk.rootfs.qcomflash.tar.gz
             ROOTFS_URL=${{ steps.rootfs-urls.outputs.shikra_evk }}
 
