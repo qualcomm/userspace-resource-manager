@@ -20,6 +20,7 @@
 #define POLICY_DIR_PATH "/sys/devices/system/cpu/cpufreq/"
 #define IRQ_DIR_PATH    "/proc/irq/"
 #define WQ_DIR_PATH     "/sys/devices/virtual/workqueue/"
+#define PCIE_ASPM_POLICY_PATH "/sys/module/pcie_aspm/parameters/policy"
 
 // ---------------------------
 // Conditional logging (URM_EXT__RT)
@@ -328,6 +329,46 @@ static void tracingTearCallback(void* /*context*/) {
 }
 
 // ---------------------------
+// PCIe ASPM policy: apply/tear
+// ---------------------------
+static bool gAspmApplied = false;
+static std::string gAspmBackup;
+
+static void pcieAspmApplierCallback(void* /*context*/) {
+    logLine("enter pcieAspmApplierCallback");
+
+    if (gAspmApplied) return;
+
+    // File looks like: "default [performance] powersave powersupersave"
+    // The active policy is the word inside [ ]. Save it for restore.
+    std::string cur;
+    if (!readLineFromFile(PCIE_ASPM_POLICY_PATH, cur)) return;
+
+    size_t s = cur.find('[');
+    size_t e = cur.find(']');
+    if (s == std::string::npos || e == std::string::npos || e < s) return;
+    gAspmBackup = cur.substr(s + 1, e - s - 1);
+
+    int rc = writeLineToFile(PCIE_ASPM_POLICY_PATH, "performance");
+    if (rc != 0) {
+        logWriteFailure(PCIE_ASPM_POLICY_PATH, rc);
+        return;
+    }
+    gAspmApplied = true;
+}
+
+static void pcieAspmTearCallback(void* /*context*/) {
+    if (!gAspmApplied) return;
+    logLine("enter pcieAspmTearCallback");
+
+    int rc = writeLineToFile(PCIE_ASPM_POLICY_PATH, gAspmBackup);
+    if (rc != 0) {
+        logWriteFailure(PCIE_ASPM_POLICY_PATH, rc);
+    }
+    gAspmApplied = false;
+}
+
+// ---------------------------
 // URM registrations
 // ---------------------------
 
@@ -336,6 +377,7 @@ static void tracingTearCallback(void* /*context*/) {
 //   0x00800002 -> irqaffinity
 //   0x00800003 -> workqueue
 //   0x00800004 -> tracing
+//   0x00800005 -> pcie aspm
 
 URM_REGISTER_RES_APPLIER_CB(0x00800001, cpufreqGovApplierCallback)
 URM_REGISTER_RES_TEAR_CB   (0x00800001, cpufreqGovTearCallback)
@@ -348,3 +390,6 @@ URM_REGISTER_RES_TEAR_CB   (0x00800003, workqueueTearCallback)
 
 URM_REGISTER_RES_APPLIER_CB(0x00800004, tracingApplierCallback)
 URM_REGISTER_RES_TEAR_CB   (0x00800004, tracingTearCallback)
+
+URM_REGISTER_RES_APPLIER_CB(0x00800005, pcieAspmApplierCallback)
+URM_REGISTER_RES_TEAR_CB   (0x00800005, pcieAspmTearCallback)
