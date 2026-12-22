@@ -475,4 +475,6 @@ jobs:
           out("result_failed_devices", ", ".join(failed_devices))
           out("result_missing_devices", ", ".join(missing_devices))
           print(description)
+          if state != "success":
+              raise SystemExit(1)
           PY
