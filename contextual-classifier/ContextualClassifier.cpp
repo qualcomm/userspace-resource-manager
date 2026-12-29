@@ -39,13 +39,23 @@ static const std::string PRIORITY_CLIENTS_LIST_PATH =
     CLASSIFIER_CONFIGS_DIR "priority-clients.txt";
 
 #ifdef USE_FLORET
+#include <exception>
+
 #include "MLInference.h"
 #include "FeatureExtractor.h"
 #include "FeaturePruner.h"
 
-// MLInference
+// MLInference, falling back to the generic Inference when the floret model
+// cannot be loaded, so a missing model does not abort the URM daemon.
 Inference *ContextualClassifier::GetInferenceObject() {
-    return (new MLInference(FT_MODEL_PATH));
+    try {
+        return (new MLInference(FT_MODEL_PATH));
+    } catch(const std::exception &e) {
+        LOGW(CLASSIFIER_TAG,
+             "floret model unavailable, using default inference: " +
+             std::string(e.what()));
+        return (new Inference(FT_MODEL_PATH));
+    }
 }
 #else
 

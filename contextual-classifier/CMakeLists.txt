@@ -68,10 +68,21 @@ endif()
 install(TARGETS ContextualClassifier DESTINATION ${CMAKE_INSTALL_LIBDIR})
 if(FLORET_FOUND)
     install(TARGETS ml_inference_lib DESTINATION ${CMAKE_INSTALL_LIBDIR})
-    install(
-        FILES ${CMAKE_SOURCE_DIR}/contextual-classifier/Artifacts/floret_model_supervised.bin
-        DESTINATION ${URM_DATA_DIR}/classifier
-    )
+
+    # The model is no longer shipped in this repository, so install it only
+    # when one is provided. Without it the classifier uses base Inference.
+    set(URM_FLORET_MODEL
+        "${CMAKE_CURRENT_SOURCE_DIR}/Artifacts/floret_model_supervised.bin"
+        CACHE FILEPATH "floret model to install into the classifier directory")
+    if(EXISTS "${URM_FLORET_MODEL}")
+        install(
+            FILES ${URM_FLORET_MODEL}
+            DESTINATION ${URM_DATA_DIR}/classifier
+            RENAME floret_model_supervised.bin
+        )
+    else()
+        message(WARNING "floret model not found at ${URM_FLORET_MODEL}, not installing it")
+    endif()
 endif()
 
 install(
